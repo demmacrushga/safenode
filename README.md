@@ -8,6 +8,10 @@ SafeNode: a low-cost fire and electrical early-warning prototype. Student hostel
 
 Two simulated rooms. Room B heats up quickly, so the fixed rules raise a FIRE alert and the dashboard shows the reason.
 
+![Telegram FIRE alert on a phone](alert-telegram.png)
+
+The same kind of alert arriving through Telegram, from simulated readings.
+
 ## How it works
 
 1. A node in each room reads temperature, smoke and a manual call point.
@@ -74,10 +78,10 @@ Never connect this prototype to mains electricity.
 
 ## Roadmap
 
-- [ ] Dashboard and simulator running
+- [x] Dashboard and simulator running
 - [ ] One ESP32 node with buzzer and call point
 - [ ] Send node readings to the dashboard
-- [ ] Phone alerts
+- [x] Phone alerts
 - [ ] Test the load model on real, supervised measurements
 
 ## Limits
