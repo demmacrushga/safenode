@@ -2,6 +2,23 @@
 
 SafeNode: a low-cost fire and electrical early-warning prototype. Student hostels are the first use case; the design also fits homes, markets and schools. It combines fixed alarm rules, a live dashboard, phone alerts and early warning of unusual electrical load. A **node** is one small sensor unit in a room; **safe** is the goal.
 
+## Demo
+
+![SafeNode dashboard: Room B in FIRE state](dashboard-fire.png)
+
+Two simulated rooms. Room B heats up quickly, so the fixed rules raise a FIRE alert and the dashboard shows the reason.
+
+## How it works
+
+1. A node in each room reads temperature, smoke and a manual call point.
+2. Fixed rules decide NORMAL, FAULT or FIRE. The AI never delays or silences an alarm.
+3. The dashboard shows every room live, and can send a Telegram alert to a phone. For now it is fed by the simulator; the node does not send to it yet.
+4. A separate demo flags unusual electrical load in simulated data. It is not yet connected to the node or the dashboard.
+
+## Related work
+
+Low-cost ESP32 fire alarms with phone alerts already exist, in research and in Ghana. SafeNode focuses on a multi-room view for hostels, early warning from electrical load, and a design that fails safe.
+
 **Status:** early prototype. Not certified fire safety equipment. Do not rely on it to protect people or property.
 
 ## What is here
