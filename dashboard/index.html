@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeNode</title>
+<style>
+  body { font-family: sans-serif; margin: 24px; background: #f6f6f4; color: #1d1d1b; }
+  #zones { display: flex; flex-wrap: wrap; gap: 16px; }
+  .zone { width: 220px; padding: 16px; border-radius: 8px; background: #fff; border-left: 10px solid #2e7d32; }
+  .FIRE { border-color: #c62828; background: #fdecea; }
+  .FAULT { border-color: #ef8f00; }
+  .OFFLINE { border-color: #757575; }
+</style>
+<h1>SafeNode</h1>
+<p id="note">Waiting for readings...</p>
+<div id="zones"></div>
+<script>
+async function refresh() {
+  const note = document.getElementById('note');
+  try {
+    const data = await (await fetch('/state')).json();
+    const box = document.getElementById('zones');
+    box.replaceChildren();
+    for (const [name, z] of Object.entries(data)) {
+      const card = document.createElement('div');
+      card.className = 'zone ' + z.status;
+      for (const [tag, text] of [['h2', name], ['strong', z.status], ['p', z.reason],
+           ['p', 'Temperature: ' + (z.temp_c ?? '-') + ' C'], ['p', 'Smoke reading: ' + (z.smoke_raw ?? '-')]]) {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        card.appendChild(el);
+      }
+      box.appendChild(card);
+    }
+    note.textContent = Object.keys(data).length ? 'Live' : 'Waiting for readings...';
+  } catch (e) {
+    note.textContent = 'Dashboard server not reachable';
+  }
+}
+setInterval(refresh, 1000);
+refresh();
+</script>
+</html>
