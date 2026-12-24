@@ -16,7 +16,7 @@ The same kind of alert arriving through Telegram, from simulated readings.
 
 1. A node in each room reads temperature, smoke and a manual call point.
 2. Fixed rules decide NORMAL, FAULT or FIRE. The AI never delays or silences an alarm.
-3. The dashboard shows every room live, and can send a Telegram alert to a phone. For now it is fed by the simulator; the node does not send to it yet.
+3. The dashboard shows every room live, and can send a Telegram alert to a phone. The demo is fed by the simulator. The node has code to send its readings over Wi-Fi, but this is not yet tested on hardware.
 4. A separate demo flags unusual electrical load in simulated data. It is not yet connected to the node or the dashboard.
 
 ## Related work
@@ -76,6 +76,21 @@ Arduino IDE libraries: `OneWire` and `DallasTemperature`. The MQ-2 is only for l
 
 Never connect this prototype to mains electricity.
 
+## Connect a node over Wi-Fi (not yet tested on hardware)
+
+1. In `firmware/safenode_node/`, copy `secrets.example.h` to `secrets.h` and fill it in. Git ignores `secrets.h`.
+2. In PowerShell, start the dashboard so the node can reach it. Use a long random key, the same as `API_KEY` in `secrets.h`:
+
+```powershell
+$env:SAFENODE_KEY="your-long-random-key"
+$env:SAFENODE_HOST="0.0.0.0"
+python dashboard/server.py
+```
+
+To run the simulator against a dashboard that has a key, set `SAFENODE_KEY` in its terminal too.
+
+The buzzer is set before each report is sent, and the alarm does not need Wi-Fi.
+
 ## Roadmap
 
 - [x] Dashboard and simulator running
@@ -88,7 +103,7 @@ Never connect this prototype to mains electricity.
 
 - The electrical load data is invented by a script, so the AI results say nothing about real hostels.
 - The AI never controls the alarm.
-- The dashboard has no login and is meant to run only on your own computer.
+- The dashboard has no login. By default only your own computer can open it. If you open it to the network, the key protects incoming readings, but anyone on that network can view the dashboard. Use only a trusted Wi-Fi network; the connection is not encrypted.
 
 ## Telegram alerts (optional)
 
