@@ -1,5 +1,6 @@
 """Sends invented readings. After 20 seconds, Room B starts to heat up."""
 import json
+import os
 import random
 import time
 import urllib.request
@@ -7,7 +8,8 @@ import urllib.request
 
 def send(reading):
     req = urllib.request.Request("http://127.0.0.1:8000/reading", json.dumps(reading).encode(),
-                                 {"Content-Type": "application/json"})
+                                 {"Content-Type": "application/json",
+                                  "X-SafeNode-Key": os.environ.get("SAFENODE_KEY", "")})
     urllib.request.urlopen(req, timeout=3).close()
 
 

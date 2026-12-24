@@ -1,6 +1,9 @@
 // SafeNode room node (bench prototype, not certified equipment)
+#include <WiFi.h>
+#include <HTTPClient.h>
 #include <OneWire.h>
 #include <DallasTemperature.h>
+#include "secrets.h"   // copy secrets.example.h to secrets.h and edit it
 
 const int TEMP_PIN = 4, SMOKE_PIN = 34, CALL_PIN = 33, BUZZER_PIN = 26;
 const float HEAT_LIMIT_C = 57.0, RISE_LIMIT_C = 8.0;   // placeholders
@@ -13,6 +16,28 @@ DallasTemperature sensors(&wire);
 float history[HISTORY];
 int count = 0, head = 0;
 bool alarmOn = false;                                  // latched until reset
+unsigned long lastWifiTry = 0;
+
+// The alarm never depends on Wi-Fi. This only reports readings to the dashboard.
+void keepWifiAlive() {
+  if (WiFi.status() == WL_CONNECTED) return;
+  if (millis() - lastWifiTry < 10000 && lastWifiTry != 0) return;
+  lastWifiTry = millis();
+  WiFi.disconnect();
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);                // returns at once, no waiting
+}
+
+void sendReading(const String &json) {
+  if (WiFi.status() != WL_CONNECTED) return;
+  HTTPClient http;
+  http.setTimeout(1500);                               // never hold up the loop for long
+  if (!http.begin(SERVER_URL)) return;
+  http.addHeader("Content-Type", "application/json");
+  http.addHeader("X-SafeNode-Key", API_KEY);
+  int code = http.POST(json);
+  if (code != 200) Serial.printf("dashboard report failed: %d\n", code);
+  http.end();
+}
 
 void setup() {
   Serial.begin(115200);
@@ -20,6 +45,8 @@ void setup() {
   pinMode(BUZZER_PIN, OUTPUT);
   digitalWrite(BUZZER_PIN, LOW);
   sensors.begin();
+  WiFi.mode(WIFI_STA);
+  keepWifiAlive();
 }
 
 void loop() {
@@ -45,9 +72,16 @@ void loop() {
   if (call || smokeHigh || hot) alarmOn = true;
   digitalWrite(BUZZER_PIN, alarmOn ? HIGH : LOW);
 
-  Serial.printf("{\"zone\":\"Bench\",\"temp_c\":%s,\"temp_rise_c\":%.1f,\"smoke_raw\":%d,\"call_point\":%s,\"alarm\":%s}\n",
-                tempOk ? String(t, 1).c_str() : "null", rise, smoke,
-                call ? "true" : "false", alarmOn ? "true" : "false");
+  String json = String("{\"zone\":\"") + ZONE_NAME + "\",\"temp_c\":" +
+                (tempOk ? String(t, 1) : String("null")) +
+                ",\"temp_rise_c\":" + String(rise, 1) +
+                ",\"smoke_raw\":" + String(smoke) +
+                ",\"call_point\":" + (call ? "true" : "false") +
+                ",\"alarm\":" + (alarmOn ? "true" : "false") + "}";
+  Serial.println(json);
+
+  keepWifiAlive();
+  sendReading(json);                                   // after the buzzer is already set
 
   // Poll the call point often between samples so a press is not missed.
   for (int i = 0; i < 25; i++) {
